@@ -660,6 +660,34 @@ const EduNavigation = {
     if (noMatches) noMatches.hidden = visible > 0 || rows.length === 0;
   },
 
+  getLearningAreasForGrade(grade) {
+    const band = CBC_CURRICULUM.find((item) => item.grades.includes(Number(grade)));
+    if (!band) return [];
+    return band.learningAreas.flatMap((area) => {
+      if (area.name.startsWith('Kiswahili or Kenya Sign Language')) {
+        return ['Kiswahili', 'Kenya Sign Language (KSL)'];
+      }
+      if (area.name.startsWith('Religious Education')) {
+        return ['Christian Religious Education (CRE)', 'Islamic Religious Education (IRE)', 'Hindu Religious Education (HRE)'];
+      }
+      return [area.name.replace(/ \\(.*$/, '')];
+    });
+  },
+
+  updatePerformanceLearningAreaOptions(learnerId, selectedArea = '') {
+    const learner = this.workspaceState.learners.find((item) => item.id === learnerId);
+    const field = document.querySelector('#performanceCreateForm [name="learningArea"]');
+    const hint = document.getElementById('performanceLearningAreaHint');
+    if (!field) return;
+    const areas = learner ? this.getLearningAreasForGrade(learner.grade) : [];
+    field.innerHTML = `<option value="">${learner ? 'Select learning area' : 'Select a learner first'}</option>${areas.map((area) => `<option value="${this.escapeHTML(area)}" ${area === selectedArea ? 'selected' : ''}>${this.escapeHTML(area)}</option>`).join('')}`;
+    field.disabled = !learner;
+    if (selectedArea && !areas.includes(selectedArea)) {
+      field.insertAdjacentHTML('beforeend', `<option value="${this.escapeHTML(selectedArea)}" selected>${this.escapeHTML(selectedArea)} (existing record)</option>`);
+    }
+    if (hint) hint.textContent = learner ? `Grade ${learner.grade} · ${areas.length} learning-area options` : 'Choose a learner to load the correct CBC learning areas for their grade.';
+  },
+
   renderPerformanceEntry(section, selectedLearnerId = '') {
     const learners = this.workspaceState.learners;
     const records = [...this.workspaceState.performanceRecords].sort((a,b) => b.createdAt.localeCompare(a.createdAt));
@@ -679,7 +707,7 @@ const EduNavigation = {
             <form id="performanceCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}">
               <div class="workspace-form-grid">
                 <label>Learner<select name="learnerId" required><option value="">Select learner</option>${learners.map((learner) => `<option value="${this.escapeHTML(learner.id)}" ${(editing ? editing.learnerId : learner.id === selectedLearnerId ? learner.id : '') === learner.id ? 'selected' : ''}>${this.escapeHTML(learner.fullName)} — ${this.escapeHTML(learner.admissionNo)} (Grade ${this.escapeHTML(learner.grade)})</option>`).join('')}</select></label>
-                <label>Learning area / subject<input name="learningArea" required maxlength="80" placeholder="e.g. Mathematics" value="${this.escapeHTML(selected.learningArea || '')}"></label>
+                <label>Learning area / subject<select name="learningArea" required ${editing ? '' : 'disabled'}><option value="">Select a learner first</option></select><span class="field-hint" id="performanceLearningAreaHint">Choose a learner to load the correct CBC learning areas for their grade.</span></label>
                 <label>Assessment / activity<input name="assessmentTitle" required maxlength="100" placeholder="e.g. Mid-term assessment" value="${this.escapeHTML(selected.assessmentTitle || '')}"></label>
                 <label>Assessment type<select name="assessmentType" required><option value="">Select type</option>${['Classwork','Homework','Quiz','Project','Practical','Continuous assessment','End-of-term assessment','Teacher observation'].map((v) => `<option ${select(selected.assessmentType,v)}>${v}</option>`).join('')}</select></label>
                 <label>Academic year<input name="year" type="number" min="2020" max="2100" value="${selected.year || new Date().getFullYear()}" required></label>
@@ -706,6 +734,11 @@ const EduNavigation = {
           </tbody></table></div>
         </div>
       </div>`;
+    const learnerField = section.querySelector('#performanceCreateForm [name="learnerId"]');
+    if (learnerField) {
+      const initialLearnerId = learnerField.value || '';
+      this.updatePerformanceLearningAreaOptions(initialLearnerId, '');
+    }
     if (window.lucide) window.lucide.createIcons();
   },
 
@@ -714,6 +747,14 @@ const EduNavigation = {
     if (form.id !== 'learnerCreateForm' && form.id !== 'performanceCreateForm') return;
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form).entries());
+    if (form.id === 'performanceCreateForm') {
+      const learner = this.workspaceState.learners.find((item) => item.id === values.learnerId);
+      const allowedAreas = learner ? this.getLearningAreasForGrade(learner.grade) : [];
+      if (!learner || !allowedAreas.includes(String(values.learningArea || ''))) {
+        window.alert('Select a learning area from the CBC options available for the learner’s grade.');
+        return;
+      }
+    }
 
     if (form.id === 'learnerCreateForm') {
       const fullName = String(values.fullName || '').trim();
@@ -1217,6 +1258,9 @@ const EduNavigation = {
       }
       if (event.target.id === 'learnerGradeFilter') {
         this.filterLearnerDirectory();
+      }
+      if (event.target.matches('#performanceCreateForm [name="learnerId"]')) {
+        this.updatePerformanceLearningAreaOptions(event.target.value);
       }
     });
 
