@@ -310,7 +310,7 @@ const EduNavigation = {
       <div class="module-shell">
         <div class="module-header"><div><span class="module-badge">Evidence-based school insights</span><h2>Learner Performance Analysis</h2><p>Explore recorded results by learning area across all saved periods. Each scored assessment record counts once in the mean; interpret results alongside assessment context, attendance and teacher observations.</p></div></div>
         <div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Learning-area summaries</h3><p class="panel-subtitle">All saved periods · ${records.length} performance records · ${learners.length} registered learners</p></div></div>
-        <div class="table-responsive"><table class="data-table"><thead><tr><th>Learning area</th><th>Scored records</th><th>Learners represented</th><th>Mean recorded score</th></tr></thead><tbody>
+        <div class="table-responsive"><table class="data-table"><thead><tr><th>Learning area</th><th>Scored records</th><th>Learners represented</th><th>Mean assessment percentage</th></tr></thead><tbody>
         ${rows.length ? rows.map((group) => {
           const mean = group.scores.reduce((sum,value) => sum + value,0) / group.scores.length;
           return '<tr><td><strong>' + this.escapeHTML(group.area) + '</strong></td><td>' + group.scores.length + '</td><td>' + group.learners.size + '</td><td>' + mean.toFixed(1) + '%</td></tr>';
