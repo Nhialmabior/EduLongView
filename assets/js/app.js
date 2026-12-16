@@ -24,7 +24,7 @@
 
   function getRecordPercentage(record) {
     if (!record) return null;
-    const stored = record.percentage === null || record.percentage === undefined || String(record.percentage).trim() === '' ? NaN : getRecordPercentage(record);
+    const stored = record.percentage === null || record.percentage === undefined || String(record.percentage).trim() === '' ? NaN : Number(record.percentage);
     if (Number.isFinite(stored)) return stored;
     const score = Number(record.score);
     const maxScore = Number(record.maxScore);
