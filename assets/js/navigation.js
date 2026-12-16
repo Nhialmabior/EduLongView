@@ -115,7 +115,6 @@ const EduNavigation = {
     if (!Array.isArray(this.workspaceState.learners)) this.workspaceState.learners = [];
     if (!Array.isArray(this.workspaceState.performanceRecords)) this.workspaceState.performanceRecords = [];
     if (!Array.isArray(this.workspaceState.learnerReports)) this.workspaceState.learnerReports = [];
-    if (!Array.isArray(this.workspaceState.teacherAssignments)) this.workspaceState.teacherAssignments = [];
     EduDataStore.save(this.workspaceState);
     this.syncSchoolIdentity();
     this.syncWarningBadge();
@@ -199,10 +198,6 @@ const EduNavigation = {
         this.renderCurriculum(section);
         return;
       }
-      if (route === 'teacher-assignments') {
-        this.renderTeacherAssignments(section);
-        return;
-      }
       if (route === 'analytics') {
         this.renderAnalytics(section);
         return;
@@ -264,74 +259,6 @@ const EduNavigation = {
         </div>
       `;
     });
-  },
-
-
-  getAssignmentLearningAreas(grade) {
-    const band = (CBC_CURRICULUM || []).find((item) => item.grades.includes(Number(grade)));
-    if (!band) return [];
-    return band.learningAreas.flatMap((area) => {
-      if (area.name.includes('Kiswahili or Kenya Sign Language')) return ['Kiswahili', 'Kenya Sign Language (KSL)'];
-      if (area.name.includes('Religious Education')) return ['Christian Religious Education (CRE)', 'Islamic Religious Education (IRE)', 'Hindu Religious Education (HRE)'];
-      return [area.name.replace(/ \(.*$/, '')];
-    });
-  },
-
-  updateTeacherAssignmentAreaOptions(grade, selectedArea = '') {
-    const field = document.querySelector('#teacherAssignmentForm [name="learningArea"]');
-    if (!field) return;
-    const areas = this.getAssignmentLearningAreas(grade);
-    field.innerHTML = '<option value="">Select learning area</option>' + areas.map((area) =>
-      '<option value="' + this.escapeHTML(area) + '"' + (area === selectedArea ? ' selected' : '') + '>' + this.escapeHTML(area) + '</option>'
-    ).join('');
-    field.disabled = !areas.length;
-  },
-
-  renderTeacherAssignments(section) {
-    const assignments = this.workspaceState.teacherAssignments || [];
-    const teachers = Array.from(new Set(assignments.map((item) => String(item.teacherName || '').trim()).filter(Boolean)));
-    const totalLessons = assignments.reduce((sum, item) => sum + Number(item.weeklyLessons || 0), 0);
-    const grouped = teachers.map((name) => {
-      const items = assignments.filter((item) => item.teacherName === name);
-      return { name, items, lessons: items.reduce((sum, item) => sum + Number(item.weeklyLessons || 0), 0) };
-    }).sort((a, b) => b.lessons - a.lessons);
-    const rows = assignments.slice().sort((a, b) => a.teacherName.localeCompare(b.teacherName)).map((item) => `
-      <tr><td><strong>${this.escapeHTML(item.teacherName)}</strong></td><td>Grade ${this.escapeHTML(item.grade)}</td><td>${this.escapeHTML(item.stream || 'All streams / not specified')}</td><td>${this.escapeHTML(item.learningArea)}</td><td><strong>${Number(item.weeklyLessons)}</strong></td><td><button type="button" class="btn btn-secondary btn-sm" data-delete-teacher-assignment="${this.escapeHTML(item.id)}">Remove</button></td></tr>
-    `).join('');
-    section.innerHTML = `<div class="module-shell">
-      <div class="module-header"><div><span class="module-badge">CBC · Grades 1–9</span><h2>Teacher Learning Area Assignments</h2><p>Allocate learning areas to teachers by grade and stream, then review each teacher's weekly lesson load.</p></div><a href="#curriculum" class="btn btn-secondary" data-route="curriculum"><i data-lucide="book-open"></i><span>View CBC Curriculum</span></a></div>
-      <div class="curriculum-note"><i data-lucide="info"></i><p><strong>Demo workspace:</strong> Assignments are saved only in this browser. Weekly lesson figures are entered by the school and should be checked against the approved timetable. One assignment represents a teacher's responsibility for a learning area in a grade / stream.</p></div>
-      <div class="module-stat-grid">
-        <article class="panel-card module-stat-card"><span class="kpi-label">Teachers assigned</span><h3>${teachers.length}</h3><p>Distinct teacher names</p></article>
-        <article class="panel-card module-stat-card"><span class="kpi-label">Learning area assignments</span><h3>${assignments.length}</h3><p>Saved grade / stream responsibilities</p></article>
-        <article class="panel-card module-stat-card"><span class="kpi-label">Weekly lessons allocated</span><h3>${totalLessons}</h3><p>Across all saved assignments</p></article>
-      </div>
-      <div class="panel-card workspace-panel">
-        <div class="panel-header"><div><h3 class="panel-title">Add a teacher assignment</h3><p class="panel-subtitle">Choose the grade first to load the correct CBC learning areas.</p></div></div>
-        <form id="teacherAssignmentForm" class="workspace-form">
-          <div class="workspace-form-grid">
-            <label>Teacher's full name<input name="teacherName" required maxlength="120" placeholder="Enter teacher's name"></label>
-            <label>Grade<select name="grade" required><option value="">Select grade</option>${Array.from({length:9},(_,i)=>`<option value="${i+1}">Grade ${i+1}</option>`).join('')}</select></label>
-            <label>Learning area<select name="learningArea" required disabled><option value="">Select grade first</option></select></label>
-            <label>Class / stream<input name="stream" maxlength="60" placeholder="e.g. Grade 4 East"></label>
-            <label>Weekly lessons<input name="weeklyLessons" type="number" required min="1" max="41" step="1" placeholder="e.g. 5"></label>
-          </div>
-          <div class="workspace-form-actions"><button class="btn btn-primary" type="submit"><i data-lucide="user-check"></i><span>Save Assignment</span></button></div>
-        </form>
-      </div>
-      <div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Teacher workload summary</h3><p class="panel-subtitle">Weekly lessons summed from the assignments below.</p></div></div>
-        <div class="table-responsive"><table class="data-table"><thead><tr><th>Teacher</th><th>Assignments</th><th>Weekly lessons</th></tr></thead><tbody>
-          ${grouped.length ? grouped.map((teacher)=>`<tr><td><strong>${this.escapeHTML(teacher.name)}</strong></td><td>${teacher.items.length}</td><td><strong>${teacher.lessons}</strong></td></tr>`).join('') : '<tr><td colspan="3" class="empty-state-cell">No teacher assignments saved yet.</td></tr>'}
-        </tbody></table></div>
-      </div>
-      <div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Assignment register</h3><p class="panel-subtitle">${assignments.length} assignment(s) saved in this browser.</p></div></div>
-        <div class="table-responsive"><table class="data-table"><thead><tr><th>Teacher</th><th>Grade</th><th>Class / stream</th><th>Learning area</th><th>Lessons / week</th><th>Action</th></tr></thead><tbody>
-          ${rows || '<tr><td colspan="6" class="empty-state-cell">Add the first teacher assignment using the form above.</td></tr>'}
-        </tbody></table></div>
-      </div>
-      <p class="import-storage-note">Planning note: workload totals are descriptive only. They do not yet account for preparation time, co-teaching, class size, non-teaching duties or timetable clashes.</p>
-    </div>`;
-    if (window.lucide) window.lucide.createIcons();
   },
 
   renderCurriculum(section) {
@@ -817,34 +744,9 @@ const EduNavigation = {
 
   handleWorkspaceSubmit(event) {
     const form = event.target;
-    if (form.id !== 'learnerCreateForm' && form.id !== 'performanceCreateForm' && form.id !== 'teacherAssignmentForm') return;
+    if (form.id !== 'learnerCreateForm' && form.id !== 'performanceCreateForm') return;
     event.preventDefault();
     const values = Object.fromEntries(new FormData(form).entries());
-    if (form.id === 'teacherAssignmentForm') {
-      const grade = Number(values.grade);
-      const lessons = Number(values.weeklyLessons);
-      const allowedAreas = this.getAssignmentLearningAreas(grade);
-      if (!String(values.teacherName || '').trim() || !allowedAreas.includes(String(values.learningArea || '')) || !Number.isInteger(lessons) || lessons < 1 || lessons > 41) {
-        window.alert('Enter a teacher name, choose a valid CBC learning area for the selected grade, and enter 1–41 weekly lessons.');
-        return;
-      }
-      const duplicate = this.workspaceState.teacherAssignments.some((item) =>
-        String(item.teacherName).trim().toLowerCase() === String(values.teacherName).trim().toLowerCase() &&
-        Number(item.grade) === grade && String(item.stream || '').trim().toLowerCase() === String(values.stream || '').trim().toLowerCase() &&
-        item.learningArea === values.learningArea
-      );
-      if (duplicate) { window.alert('This teacher already has this learning area assigned to the same grade and stream.'); return; }
-      this.workspaceState.teacherAssignments.push({
-        id: 'teacher-assignment-' + Date.now() + '-' + Math.random().toString(36).slice(2,8),
-        teacherName: String(values.teacherName).trim(), grade, learningArea: String(values.learningArea),
-        stream: String(values.stream || '').trim(), weeklyLessons: lessons, createdAt: new Date().toISOString()
-      });
-      EduDataStore.save(this.workspaceState);
-      this.renderTeacherAssignments(document.getElementById('view-teacher-assignments'));
-      this.showWorkspaceToast('Teacher assignment saved.');
-      return;
-    }
-
     if (form.id === 'performanceCreateForm') {
       const learner = this.workspaceState.learners.find((item) => item.id === values.learnerId);
       const allowedAreas = learner ? this.getLearningAreasForGrade(learner.grade) : [];
@@ -1360,9 +1262,6 @@ const EduNavigation = {
       if (event.target.matches('#performanceCreateForm [name="learnerId"]')) {
         this.updatePerformanceLearningAreaOptions(event.target.value);
       }
-      if (event.target.matches('#teacherAssignmentForm [name="grade"]')) {
-        this.updateTeacherAssignmentAreaOptions(event.target.value);
-      }
     });
 
     document.addEventListener('input', (event) => {
@@ -1371,16 +1270,6 @@ const EduNavigation = {
       }
     });
     document.addEventListener('click', (e) => {
-      const removeTeacherAssignment = e.target.closest('[data-delete-teacher-assignment]');
-      if (removeTeacherAssignment) {
-        const assignmentId = removeTeacherAssignment.getAttribute('data-delete-teacher-assignment');
-        if (!window.confirm('Remove this teacher assignment from the browser workspace?')) return;
-        this.workspaceState.teacherAssignments = (this.workspaceState.teacherAssignments || []).filter((item) => item.id !== assignmentId);
-        EduDataStore.save(this.workspaceState);
-        this.renderTeacherAssignments(document.getElementById('view-teacher-assignments'));
-        this.showWorkspaceToast('Teacher assignment removed.');
-        return;
-      }
       if (e.target.closest('[data-add-demo-learners]')) {
         this.addDemoLearners();
         return;
@@ -1646,7 +1535,6 @@ const EduNavigation = {
         case 'assessments': this.renderPerformanceEntry(activeSection); break;
         case 'classes': this.renderClasses(activeSection); break;
         case 'curriculum': this.renderCurriculum(activeSection); break;
-        case 'teacher-assignments': this.renderTeacherAssignments(activeSection); break;
         case 'analytics': this.renderAnalytics(activeSection); break;
         case 'early-warnings': this.renderEarlyWarnings(activeSection); break;
         case 'subjects': this.renderLearnerReports(activeSection); break;
