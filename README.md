@@ -16,7 +16,7 @@ The project brings learner information and teacher-recorded evidence into one wo
 
 | Resource | Link |
 |---|---|
-| Live website | [Open EduLongView](https://nhialmabior.github.io/EduLongView/) |
+| Live website | [Open EduLongView](https://edulongview.netlify.app/) |
 | GitHub repository | [Nhialmabior/EduLongView](https://github.com/Nhialmabior/EduLongView) |
 | Backend API documentation (when the service is available) | Open the deployed API's `/docs` route |
 
@@ -140,7 +140,7 @@ The current project is a responsive website. It is not yet a published native mo
 | Database foundation | Supabase / PostgreSQL with Row Level Security policies |
 | AI integration foundation | OpenAI-compatible API configuration |
 | Backend testing | Pytest |
-| Frontend hosting | GitHub Pages |
+| Frontend hosting | Netlify (connected to GitHub) |
 | Backend hosting configuration | Render |
 
 The frontend is a static website and does not currently require a JavaScript build step. Some libraries are loaded from CDNs, so an internet connection is needed for those external resources to load.
@@ -369,21 +369,17 @@ See [api/AI_REPORT_API.md](api/AI_REPORT_API.md) for request and response detail
 
 ## Deployment
 
-### Frontend — GitHub Pages
+### Frontend — Netlify
 
-The frontend is published as a static website through GitHub Pages.
+The frontend is a static HTML, CSS and JavaScript website connected to this GitHub repository through Netlify. Netlify deploy previews should be used to review branch changes before they are promoted to production.
 
-For deployment from the repository:
+The production demonstration is available at:
 
-1. Open the repository's **Settings**.
-2. Open **Pages**.
-3. Select the intended publishing source and branch.
-4. Use the repository root as the publishing folder when deploying from the root.
-5. Save the configuration and wait for the Pages deployment to complete.
+https://edulongview.netlify.app/
 
-The live demonstration is available at:
+The repository includes a `netlify.toml` file with the static publish directory and baseline response security headers. No backend API hostname or secret is embedded in the frontend configuration. The FastAPI backend remains a separate service; see the Render section below.
 
-https://nhialmabior.github.io/EduLongView/
+The older GitHub Pages URL may remain available as a legacy deployment, but Netlify is the intended frontend hosting target going forward.
 
 ### Backend — Render
 
