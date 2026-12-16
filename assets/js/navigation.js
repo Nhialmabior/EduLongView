@@ -263,6 +263,62 @@ const EduNavigation = {
     });
   },
 
+  renderClasses(section) {
+    const learners = this.workspaceState.learners || [];
+    const records = this.workspaceState.performanceRecords || [];
+    const groups = new Map();
+    learners.forEach((learner) => {
+      const key = 'Grade ' + learner.grade + (learner.stream ? ' · ' + learner.stream : '');
+      if (!groups.has(key)) groups.set(key, { label:key, learners:[], records:[] });
+      groups.get(key).learners.push(learner);
+    });
+    records.forEach((record) => {
+      const learner = learners.find((item) => item.id === record.learnerId);
+      if (!learner) return;
+      const key = 'Grade ' + learner.grade + (learner.stream ? ' · ' + learner.stream : '');
+      if (groups.has(key)) groups.get(key).records.push(record);
+    });
+    const rows = Array.from(groups.values()).sort((a,b) => a.label.localeCompare(b.label, undefined, { numeric:true }));
+    section.innerHTML = `
+      <div class="module-shell">
+        <div class="module-header"><div><span class="module-badge">Class-level learning evidence</span><h2>Classes &amp; Streams</h2><p>Review learner coverage and recorded academic evidence by grade and stream. These summaries describe saved records; they are not class rankings.</p></div></div>
+        <div class="panel-card workspace-panel"><div class="table-responsive"><table class="data-table"><thead><tr><th>Grade / Stream</th><th>Learners</th><th>Performance records</th><th>Mean recorded score</th></tr></thead><tbody>
+        ${rows.length ? rows.map((group) => {
+          const scores = group.records.map((record) => this.getRecordPercentage(record)).filter(Number.isFinite);
+          const mean = scores.length ? scores.reduce((sum,value) => sum + value,0) / scores.length : null;
+          return '<tr><td><strong>' + this.escapeHTML(group.label) + '</strong></td><td>' + group.learners.length + '</td><td>' + group.records.length + '</td><td>' + (mean === null ? '—' : mean.toFixed(1) + '%') + '</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="empty-state-cell">Register learners and record performance to see class-level summaries.</td></tr>'}
+        </tbody></table></div></div>
+      </div>`;
+  },
+
+  renderAnalytics(section) {
+    const learners = this.workspaceState.learners || [];
+    const records = this.workspaceState.performanceRecords || [];
+    const groups = new Map();
+    records.forEach((record) => {
+      const percentage = this.getRecordPercentage(record);
+      if (!Number.isFinite(percentage)) return;
+      const area = String(record.learningArea || 'Unspecified');
+      if (!groups.has(area)) groups.set(area, { area, scores:[], learners:new Set() });
+      const group = groups.get(area);
+      group.scores.push(percentage);
+      group.learners.add(record.learnerId);
+    });
+    const rows = Array.from(groups.values()).sort((a,b) => a.area.localeCompare(b.area));
+    section.innerHTML = `
+      <div class="module-shell">
+        <div class="module-header"><div><span class="module-badge">Evidence-based school insights</span><h2>Learner Performance Analysis</h2><p>Explore recorded results by learning area. Averages are descriptive and should be interpreted alongside assessment context, attendance and teacher observations.</p></div></div>
+        <div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Learning-area summaries</h3><p class="panel-subtitle">${records.length} saved performance records · ${learners.length} registered learners</p></div></div>
+        <div class="table-responsive"><table class="data-table"><thead><tr><th>Learning area</th><th>Scored records</th><th>Learners represented</th><th>Mean recorded score</th></tr></thead><tbody>
+        ${rows.length ? rows.map((group) => {
+          const mean = group.scores.reduce((sum,value) => sum + value,0) / group.scores.length;
+          return '<tr><td><strong>' + this.escapeHTML(group.area) + '</strong></td><td>' + group.scores.length + '</td><td>' + group.learners.size + '</td><td>' + mean.toFixed(1) + '%</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="empty-state-cell">Learning-area analysis will appear when scored performance records are available.</td></tr>'}
+        </tbody></table></div></div>
+      </div>`;
+  },
+
   getLearningAreasForGrade(grade) {
     const band = CBC_CURRICULUM.find((item) => item.grades.includes(Number(grade)));
     if (!band) return [];
