@@ -22,12 +22,19 @@
     }[char]));
   }
 
+  function getRecordPercentage(record) {
+    if (!record) return null;
+    const stored = record.percentage === null || record.percentage === undefined || String(record.percentage).trim() === '' ? NaN : getRecordPercentage(record);
+    if (Number.isFinite(stored)) return stored;
+    const score = Number(record.score);
+    const maxScore = Number(record.maxScore);
+    return Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0 && score >= 0 && score <= maxScore
+      ? (score / maxScore) * 100
+      : null;
+  }
+
   function hasRecordedScore(record) {
-    if (record?.percentage === null || record?.percentage === undefined || String(record.percentage).trim() === '') {
-      return false;
-    }
-    const score = Number(record.percentage);
-    return Number.isFinite(score);
+    return Number.isFinite(getRecordPercentage(record));
   }
 
   function showToast(message) {
@@ -64,7 +71,7 @@
     const allRecords = data.records;
     const scored = allRecords.filter(hasRecordedScore);
     const mean = scored.length
-      ? scored.reduce((sum, record) => sum + Number(record.percentage), 0) / scored.length
+      ? scored.reduce((sum, record) => sum + getRecordPercentage(record), 0) / scored.length
       : null;
     const learnersWithEvidence = new Set(allRecords.map((record) => record.learnerId)).size;
     const flags = typeof EduNavigation !== 'undefined' && typeof EduNavigation.calculateEvidenceFlags === 'function'
@@ -101,7 +108,7 @@
     tbody.innerHTML = recent.map((record) => {
       const learner = data.learnerById.get(record.learnerId);
       const date = record.date || (record.createdAt ? new Date(record.createdAt).toLocaleDateString() : '—');
-      const score = hasRecordedScore(record) ? Number(record.percentage).toFixed(1) + '%' : 'Observation';
+      const score = hasRecordedScore(record) ? getRecordPercentage(record).toFixed(1) + '%' : 'Observation';
       return `<tr>
         <td><span class="cell-primary">${escapeHTML(record.learningArea || 'Learning area not set')}</span><span class="cell-sub">${escapeHTML(record.assessmentTitle || record.assessmentType || 'Performance evidence')}</span></td>
         <td>${escapeHTML(learner ? 'Grade ' + learner.grade + (learner.stream ? ' · ' + learner.stream : '') : 'Learner unavailable')}</td>
@@ -172,7 +179,7 @@
       String(a.date || a.createdAt || '').localeCompare(String(b.date || b.createdAt || ''))
     ).slice(-10);
     const labels = ordered.map((record) => record.assessmentTitle || record.date || 'Recorded entry');
-    const values = ordered.map((record) => Number(record.percentage));
+    const values = ordered.map((record) => getRecordPercentage(record));
 
     trendChartInstance = new Chart(canvas, {
       type: 'line',
@@ -216,7 +223,7 @@
     const groups = {};
     scored.forEach((record) => {
       const area = record.learningArea || 'Unspecified';
-      (groups[area] = groups[area] || []).push(Number(record.percentage));
+      (groups[area] = groups[area] || []).push(getRecordPercentage(record));
     });
     const labels = Object.keys(groups);
     if (!labels.length) {
