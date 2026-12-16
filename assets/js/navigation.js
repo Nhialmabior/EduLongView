@@ -819,9 +819,20 @@ const EduNavigation = {
     const editId = form.dataset.editId || '';
     const existing = editId ? this.workspaceState.performanceRecords.find((item) => item.id === editId) : null;
     if (editId && !existing) { this.showWorkspaceToast('Performance record could not be found.'); return; }
-    if (!learnerExists) { window.alert('Select a learner who is registered in this workspace.'); return; }
+    const learner = this.workspaceState.learners.find((item) => item.id === values.learnerId);
+    if (!learnerExists || !learner) { window.alert('Select a learner who is registered in this workspace.'); return; }
     if (!learningArea || !assessmentTitle || !values.assessmentType || !values.term || !values.date) {
       window.alert('Complete the learner, learning area, assessment title, assessment type, term and date fields.');
+      return;
+    }
+    const allowedAreas = this.getLearningAreasForGrade(learner.grade);
+    const unchangedHistoricalArea = Boolean(
+      existing &&
+      existing.learnerId === values.learnerId &&
+      existing.learningArea === learningArea
+    );
+    if (!allowedAreas.includes(learningArea) && !unchangedHistoricalArea) {
+      window.alert('Select a learning area from the CBC options available for the learner’s grade. An existing historical area can only be retained when the learner and area are unchanged.');
       return;
     }
     if (!Number.isInteger(year) || year < 2020 || year > 2100) {
