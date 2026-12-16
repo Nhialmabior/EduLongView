@@ -476,7 +476,7 @@ const EduNavigation = {
           <div class="panel-header"><div><h3 class="panel-title">Register a learner</h3><p class="panel-subtitle">Use the school's learner identifier to avoid duplicate profiles.</p></div></div>
           ${(() => {
             const editing = this.workspaceState.learners.find((item) => item.id === this.editingLearnerId);
-            return `<form id="learnerCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}">
+            return `<form id="learnerCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}" data-selected-area="${this.escapeHTML(selected.learningArea || '')}">
               <div class="workspace-form-grid">
                 <label>Full name<input name="fullName" required maxlength="120" placeholder="Learner's full name" value="${this.escapeHTML(editing?.fullName || '')}"></label>
                 <label>Admission / learner number<input name="admissionNo" required maxlength="40" placeholder="e.g. SCH-001" value="${this.escapeHTML(editing?.admissionNo || '')}"></label>
@@ -670,7 +670,7 @@ const EduNavigation = {
       if (area.name.startsWith('Religious Education')) {
         return ['Christian Religious Education (CRE)', 'Islamic Religious Education (IRE)', 'Hindu Religious Education (HRE)'];
       }
-      return [area.name.replace(/ \\(.*$/, '')];
+      return [area.name.replace(/ \(.*$/, '')];
     });
   },
 
@@ -737,7 +737,7 @@ const EduNavigation = {
     const learnerField = section.querySelector('#performanceCreateForm [name="learnerId"]');
     if (learnerField) {
       const initialLearnerId = learnerField.value || '';
-      this.updatePerformanceLearningAreaOptions(initialLearnerId, '');
+      this.updatePerformanceLearningAreaOptions(initialLearnerId, section.querySelector('#performanceCreateForm')?.dataset.selectedArea || '');
     }
     if (window.lucide) window.lucide.createIcons();
   },
