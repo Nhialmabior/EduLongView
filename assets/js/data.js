@@ -404,3 +404,62 @@ const EduDataStore = {
     return fresh;
   }
 };
+
+
+/**
+ * Kenya CBC rationalised learning areas and weekly lesson allocations.
+ * Curriculum reference data supplied for EduLongView's Grade 1–9 setup.
+ */
+const CBC_CURRICULUM = [
+  {
+    id: 'lower-primary',
+    name: 'Lower Primary',
+    grades: [1, 2, 3],
+    weeklyLessons: 31,
+    learningAreas: [
+      { name: 'English', lessons: 5 },
+      { name: 'Kiswahili or Kenya Sign Language (KSL)', lessons: 4, alternative: true },
+      { name: 'Mathematics', lessons: 5 },
+      { name: 'Indigenous Language', lessons: 2 },
+      { name: 'Environmental Activities', lessons: 4 },
+      { name: 'Creative Activities', lessons: 7 },
+      { name: 'Religious Education (e.g., CRE)', lessons: 3 },
+      { name: 'Pastoral / Programme of Instruction (PPI)', lessons: 1 }
+    ]
+  },
+  {
+    id: 'upper-primary',
+    name: 'Upper Primary',
+    grades: [4, 5, 6],
+    weeklyLessons: 35,
+    learningAreas: [
+      { name: 'English', lessons: 5 },
+      { name: 'Kiswahili or Kenya Sign Language (KSL)', lessons: 4, alternative: true },
+      { name: 'Mathematics', lessons: 5 },
+      { name: 'Science & Technology', lessons: 4 },
+      { name: 'Agriculture & Nutrition', lessons: 4 },
+      { name: 'Social Studies', lessons: 3 },
+      { name: 'Creative Arts', lessons: 6 },
+      { name: 'Religious Education (e.g., CRE)', lessons: 3 },
+      { name: 'Pastoral / Programme of Instruction (PPI)', lessons: 1 }
+    ]
+  },
+  {
+    id: 'junior-school',
+    name: 'Junior School',
+    grades: [7, 8, 9],
+    weeklyLessons: 41,
+    learningAreas: [
+      { name: 'English', lessons: 5 },
+      { name: 'Kiswahili or Kenya Sign Language (KSL)', lessons: 4, alternative: true },
+      { name: 'Mathematics', lessons: 5 },
+      { name: 'Integrated Science (incorporates health education)', lessons: 5 },
+      { name: 'Social Studies (incorporates life skills)', lessons: 4 },
+      { name: 'Agriculture & Nutrition', lessons: 4 },
+      { name: 'Pre-Technical Studies', lessons: 4, detail: 'Technical, computer and business foundations' },
+      { name: 'Creative Arts & Sports', lessons: 5 },
+      { name: 'Religious Education (CRE / IRE / HRE)', lessons: 4, alternative: true },
+      { name: 'Pastoral / Programme of Instruction (PPI)', lessons: 1 }
+    ]
+  }
+];
