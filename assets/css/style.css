@@ -1,27 +1,27 @@
 /* ==========================================================================
    EduLongView — Design System & Layout Stylesheet
-   Visual Direction: Charcoal Gray Sidebar, Silver Workspace, Minimal Yellow Accents
+   Visual Direction: Deep Navy, Clear Blue, Light Silver and Restrained Gold
    ========================================================================== */
 
 :root {
-  /* EduLongView theme: charcoal gray, silver and restrained yellow */
-  --navy-950: #3F444A;
-  --navy-900: #555B61;
-  --navy-800: #686F76;
-  --navy-700: #7B8289;
+  /* Deep navy identity for a calm, professional education workspace */
+  --navy-950: #071A2F;
+  --navy-900: #0B2545;
+  --navy-800: #12375D;
+  --navy-700: #1C4D7A;
   --navy-border: rgba(255, 255, 255, 0.14);
 
   /* Light silver workspace */
-  --bg-canvas: #F3F4F5;
+  --bg-canvas: #F3F5F8;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F7F8F9;
-  --bg-hover: #ECEEF0;
+  --bg-subtle: #F7F9FC;
+  --bg-hover: #EAF0F6;
 
-  /* Neutral gray replaces the former teal brand accent */
-  --teal-700: #555B61;
-  --teal-600: #737A81;
-  --teal-50: #F0F1F2;
-  --teal-100: #DDE0E3;
+  /* Clear blue accent for interactive and selected states */
+  --teal-700: #145A8D;
+  --teal-600: #1F6FA8;
+  --teal-50: #EAF3FA;
+  --teal-100: #D7E8F5;
 
   /* Minimal warm yellow accent */
   --gold-600: #8A7422;
