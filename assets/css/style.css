@@ -2275,3 +2275,36 @@ textarea {
     overflow-x: auto;
   }
 }
+
+
+/* Persistent notice for the browser-only synthetic demonstration */
+.demo-data-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  border: 1px solid #C9DDEC;
+  border-left: 3px solid var(--teal-600);
+  border-radius: var(--radius-md);
+  background: #F0F7FC;
+  color: #24445F;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.demo-data-notice svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  flex: 0 0 auto;
+  color: var(--teal-700);
+}
+
+.demo-data-notice p {
+  margin: 0;
+}
+
+.demo-data-notice strong {
+  color: var(--navy-900);
+}
