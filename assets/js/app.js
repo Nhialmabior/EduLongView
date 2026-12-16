@@ -82,7 +82,7 @@
     setText('kpiTotalLearners', data.learners.length.toLocaleString());
     setText('kpiLearnersMeta', 'School-wide · ' + learnersWithEvidence + ' with evidence in this period');
     setText('kpiAvgPerformance', mean === null ? '—' : mean.toFixed(1) + '%');
-    setText('kpiAvgDelta', mean === null ? 'All grades · no scored evidence yet' : 'All grades · mean of ' + scored.length + ' scored records');
+    setText('kpiAvgDelta', mean === null ? 'All grades · no scored evidence yet' : 'Mean of ' + scored.length + ' scored assessment percentages · each record counts once');
     setText('kpiTotalAssessments', allRecords.length.toLocaleString());
     setText('kpiAssessmentsMeta', 'All grades · saved records in selected period');
     setText('kpiFlaggedLearners', flags.length.toLocaleString());
@@ -139,7 +139,7 @@
           <span class="risk-tag ${flag.level.toLowerCase() === 'high' ? 'high' : 'moderate'}">${flag.level} Priority</span>
         </div>
         <p class="warning-reason">${flag.reasons.map(escapeHTML).join(' ')}</p>
-        <div class="warning-metrics"><span>Recorded mean: <strong>${flag.mean === null ? '—' : flag.mean.toFixed(1) + '%'}</strong></span><span>Absence entries: <strong>${flag.absences}</strong></span></div>
+        <div class="warning-metrics"><span>Mean assessment percentage (all saved periods): <strong>${flag.mean === null ? '—' : flag.mean.toFixed(1) + '%'}</strong></span><span>Absence entries: <strong>${flag.absences}</strong></span></div>
       </div>`
     ).join('');
   }
@@ -213,7 +213,7 @@
 
   function renderSubjectChart(data) {
     const gradeLabel = data.selectedGrade === 'all' ? 'All grades' : data.selectedGrade;
-    setText('subjectOverviewSubtitle', 'Mean score from saved records · ' + gradeLabel + ' · ' + data.year + ' ' + data.term);
+    setText('subjectOverviewSubtitle', 'Mean assessment percentage · ' + gradeLabel + ' · ' + data.year + ' ' + data.term);
     if (subjectChartInstance) {
       subjectChartInstance.destroy();
       subjectChartInstance = null;
@@ -236,7 +236,7 @@
     subjectChartInstance = new Chart(canvas, {
       type: 'bar',
       data: { labels, datasets: [{
-        label: 'Mean score',
+        label: 'Mean assessment percentage',
         data: means,
         backgroundColor: means.map((value) => value < 50 ? '#D97706' : value >= 70 ? '#0F766E' : '#99F6E4'),
         borderRadius: 5,
@@ -244,7 +244,7 @@
       }] },
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => 'Mean score: ' + ctx.parsed.x.toFixed(1) + '%' } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => 'Mean assessment percentage: ' + ctx.parsed.x.toFixed(1) + '%' } } },
         scales: {
           x: { beginAtZero: true, max: 100, grid: { color: '#ECEEF0' }, ticks: { color: '#737A81', callback: (value) => value + '%' } },
           y: { grid: { display: false }, ticks: { color: '#374151' } }
