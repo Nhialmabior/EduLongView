@@ -2308,3 +2308,29 @@ textarea {
 .demo-data-notice strong {
   color: var(--navy-900);
 }
+
+
+/* CBC curriculum overview */
+.curriculum-shell { display: flex; flex-direction: column; gap: 18px; }
+.curriculum-note { display: flex; align-items: flex-start; gap: 11px; padding: 14px 16px; border: 1px solid #C9DDEC; border-left: 3px solid var(--teal-600); border-radius: var(--radius-md); background: #F0F7FC; color: #24445F; font-size: 13px; line-height: 1.6; }
+.curriculum-note svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; color: var(--teal-700); }
+.curriculum-note p { margin: 0; }
+.curriculum-band-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.curriculum-band-card { min-width: 0; overflow: hidden; }
+.curriculum-band-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 18px 18px 14px; }
+.curriculum-band-heading h3 { margin: 10px 0 4px; color: var(--navy-900); font-size: 18px; }
+.curriculum-band-heading p { margin: 0; color: var(--text-muted, #64748B); font-size: 12px; }
+.curriculum-total { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; }
+.curriculum-total strong { color: var(--navy-900); font-size: 25px; line-height: 1.1; }
+.curriculum-total span, .curriculum-frequency { color: #64748B; font-size: 11px; white-space: nowrap; }
+.curriculum-table { min-width: 440px !important; }
+.curriculum-table td, .curriculum-table th { padding: 10px 13px; }
+.curriculum-table tfoot th { background: #F6F8FA; color: var(--navy-900); }
+.curriculum-lessons { font-weight: 700; color: var(--navy-900); text-align: center; }
+.curriculum-footnote { margin: 0; color: #64748B; font-size: 12px; line-height: 1.6; }
+@media (max-width: 1050px) { .curriculum-band-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .curriculum-band-heading { padding: 15px 13px 12px; }
+  .curriculum-total strong { font-size: 22px; }
+  .curriculum-table { min-width: 410px !important; }
+}
