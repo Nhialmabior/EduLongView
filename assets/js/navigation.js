@@ -194,6 +194,10 @@ const EduNavigation = {
         this.renderClasses(section);
         return;
       }
+      if (route === 'curriculum') {
+        this.renderCurriculum(section);
+        return;
+      }
       if (route === 'analytics') {
         this.renderAnalytics(section);
         return;
@@ -255,6 +259,36 @@ const EduNavigation = {
         </div>
       `;
     });
+  },
+
+  renderCurriculum(section) {
+    const bands = Array.isArray(CBC_CURRICULUM) ? CBC_CURRICULUM : [];
+    const cards = bands.map((band) => {
+      const rows = band.learningAreas.map((area) => `
+        <tr>
+          <td><span class="cell-primary">${this.escapeHTML(area.name)}</span>${area.detail ? `<span class="cell-sub">${this.escapeHTML(area.detail)}</span>` : ''}</td>
+          <td class="curriculum-lessons">${area.lessons}</td>
+          <td><span class="curriculum-frequency">Lessons / week</span></td>
+        </tr>`).join('');
+      return `
+        <article class="panel-card curriculum-band-card">
+          <div class="curriculum-band-heading">
+            <div><span class="module-badge">${band.grades.map((grade) => `Grade ${grade}`).join(' · ')}</span><h3>${this.escapeHTML(band.name)}</h3><p>${band.learningAreas.length} listed learning areas, including PPI</p></div>
+            <div class="curriculum-total"><strong>${band.weeklyLessons}</strong><span>weekly lessons</span></div>
+          </div>
+          <div class="table-responsive"><table class="data-table curriculum-table">
+            <thead><tr><th>Learning area</th><th>Allocation</th><th>Unit</th></tr></thead>
+            <tbody>${rows}</tbody>
+            <tfoot><tr><th>Total weekly lessons</th><th>${band.weeklyLessons}</th><th>Per learner</th></tr></tfoot>
+          </table></div>
+        </article>`;
+    }).join('');
+    section.innerHTML = `<div class="module-shell curriculum-shell">
+      <div class="module-header"><div><span class="module-badge">Kenya · Grades 1–9</span><h2>Rationalised CBC learning areas</h2><p>Learning areas and weekly lesson allocations across Lower Primary, Upper Primary and Junior School.</p></div><a href="#assessments" class="btn btn-primary" data-route="assessments"><i data-lucide="clipboard-list"></i><span>Record Learning Evidence</span></a></div>
+      <div class="curriculum-note"><i data-lucide="info"></i><p><strong>Curriculum setup:</strong> Use the learning areas for the learner's grade band when recording performance. Kiswahili and KSL are alternatives, not two separate compulsory areas. Religious Education should reflect the option offered by the school.</p></div>
+      <div class="curriculum-band-grid">${cards}</div>
+      <p class="curriculum-footnote">Weekly totals are calculated from the lesson allocations displayed above. Confirm the applicable timetable and approved curriculum guidance with the school before using these figures for official scheduling.</p>
+    </div>`;
   },
 
   renderClasses(section) {
@@ -1456,6 +1490,7 @@ const EduNavigation = {
         case 'learners': this.renderLearnerDirectory(activeSection); break;
         case 'assessments': this.renderPerformanceEntry(activeSection); break;
         case 'classes': this.renderClasses(activeSection); break;
+        case 'curriculum': this.renderCurriculum(activeSection); break;
         case 'analytics': this.renderAnalytics(activeSection); break;
         case 'early-warnings': this.renderEarlyWarnings(activeSection); break;
         case 'subjects': this.renderLearnerReports(activeSection); break;
