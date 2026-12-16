@@ -128,6 +128,17 @@ const EduNavigation = {
     if (locationElement) locationElement.textContent = school.location;
   },
 
+  getRecordPercentage(record) {
+    if (!record) return null;
+    const stored = record.percentage === null || record.percentage === undefined || String(record.percentage).trim() === '' ? NaN : Number(record.percentage);
+    if (Number.isFinite(stored)) return stored;
+    const score = Number(record.score);
+    const maxScore = Number(record.maxScore);
+    return Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0 && score >= 0 && score <= maxScore
+      ? (score / maxScore) * 100
+      : null;
+  },
+
   calculateEvidenceFlags() {
     const learners = this.workspaceState.learners || [];
     const records = this.workspaceState.performanceRecords || [];
@@ -136,13 +147,8 @@ const EduNavigation = {
     const dropThreshold = Number(school.dropAlertThreshold ?? 12);
     return learners.map((learner) => {
       const learnerRecords = records.filter((record) => record.learnerId === learner.id);
-      const scored = learnerRecords.filter((record) =>
-        record.percentage !== null &&
-        record.percentage !== undefined &&
-        String(record.percentage).trim() !== '' &&
-        Number.isFinite(Number(record.percentage))
-      );
-      const mean = scored.length ? scored.reduce((sum, record) => sum + Number(record.percentage), 0) / scored.length : null;
+      const scored = learnerRecords.map((record) => this.getRecordPercentage(record)).filter(Number.isFinite);
+      const mean = scored.length ? scored.reduce((sum, percentage) => sum + percentage, 0) / scored.length : null;
       const absences = learnerRecords.filter((record) => String(record.attendance).toLowerCase() === 'absent').length;
       const reasons = [];
       if (mean !== null && mean < attentionThreshold) {
@@ -158,10 +164,10 @@ const EduNavigation = {
       Object.keys(areaGroups).forEach((area) => {
         const ordered = areaGroups[area].slice()
           .sort((a, b) => String(a.date || a.createdAt).localeCompare(String(b.date || b.createdAt)))
-          .filter((record) => record.percentage !== null && record.percentage !== undefined && String(record.percentage).trim() !== '' && Number.isFinite(Number(record.percentage)));
+          .filter((record) => Number.isFinite(this.getRecordPercentage(record)));
         if (ordered.length < 2) return;
-        const first = Number(ordered[0].percentage);
-        const latest = Number(ordered[ordered.length - 1].percentage);
+        const first = this.getRecordPercentage(ordered[0]);
+        const latest = this.getRecordPercentage(ordered[ordered.length - 1]);
         const drop = first - latest;
         if (drop >= dropThreshold && (largestDrop === null || drop > largestDrop.drop)) {
           largestDrop = { area, drop };
@@ -434,9 +440,7 @@ const EduNavigation = {
     const learner = this.workspaceState.learners.find(function(item) { return item.id === learnerId; });
     if (!learner) return null;
     const records = this.workspaceState.performanceRecords.filter(function(item) { return item.learnerId === learnerId; }).map(function(record) {
-      const stored = record.percentage === null || record.percentage === undefined || record.percentage === '' ? NaN : Number(record.percentage);
-      const score = Number(record.score), maxScore = Number(record.maxScore);
-      const percentage = Number.isFinite(stored) ? stored : (Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0 ? (score / maxScore) * 100 : null);
+      const percentage = this.getRecordPercentage(record);
       return Object.assign({}, record, { calculatedPercentage:percentage });
     }).sort(function(a,b) { return String(a.date || a.createdAt).localeCompare(String(b.date || b.createdAt)); });
     const groups = {};
@@ -620,6 +624,9 @@ const EduNavigation = {
         const errors=[];
         if (!admissionNo) errors.push('Missing admission number'); else if (!learner) errors.push('Learner not registered');
         if (!learningArea) errors.push('Missing learning area');
+        if (learner && learningArea && !this.getLearningAreasForGrade(learner.grade).includes(learningArea)) {
+          errors.push('Learning area is not available for this learner’s grade');
+        }
         if (!assessmentTitle) errors.push('Missing assessment title');
         if (!assessmentType) errors.push('Missing assessment type');
         if (!Number.isInteger(year) || year<2020 || year>2100) errors.push('Invalid year');
