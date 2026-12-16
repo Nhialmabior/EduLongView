@@ -476,7 +476,7 @@ const EduNavigation = {
           <div class="panel-header"><div><h3 class="panel-title">Register a learner</h3><p class="panel-subtitle">Use the school's learner identifier to avoid duplicate profiles.</p></div></div>
           ${(() => {
             const editing = this.workspaceState.learners.find((item) => item.id === this.editingLearnerId);
-            return `<form id="learnerCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}" data-selected-area="${this.escapeHTML(selected.learningArea || '')}">
+            return `<form id="learnerCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}">
               <div class="workspace-form-grid">
                 <label>Full name<input name="fullName" required maxlength="120" placeholder="Learner's full name" value="${this.escapeHTML(editing?.fullName || '')}"></label>
                 <label>Admission / learner number<input name="admissionNo" required maxlength="40" placeholder="e.g. SCH-001" value="${this.escapeHTML(editing?.admissionNo || '')}"></label>
@@ -704,7 +704,7 @@ const EduNavigation = {
             const selected = editing || {};
             const select = (value, option) => value === option ? 'selected' : '';
             return `<div class="panel-header"><div><h3 class="panel-title">${editing ? 'Edit performance record' : 'New performance record'}</h3><p class="panel-subtitle">Scores are stored with their maximum possible value. A percentage is calculated for comparison only.</p></div></div>
-            <form id="performanceCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}">
+            <form id="performanceCreateForm" class="workspace-form" data-edit-id="${this.escapeHTML(editing?.id || '')}" data-selected-area="${this.escapeHTML(selected.learningArea || '')}">
               <div class="workspace-form-grid">
                 <label>Learner<select name="learnerId" required><option value="">Select learner</option>${learners.map((learner) => `<option value="${this.escapeHTML(learner.id)}" ${(editing ? editing.learnerId : learner.id === selectedLearnerId ? learner.id : '') === learner.id ? 'selected' : ''}>${this.escapeHTML(learner.fullName)} — ${this.escapeHTML(learner.admissionNo)} (Grade ${this.escapeHTML(learner.grade)})</option>`).join('')}</select></label>
                 <label>Learning area / subject<select name="learningArea" required ${editing ? '' : 'disabled'}><option value="">Select a learner first</option></select><span class="field-hint" id="performanceLearningAreaHint">Choose a learner to load the correct CBC learning areas for their grade.</span></label>
