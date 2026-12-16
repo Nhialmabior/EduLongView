@@ -152,7 +152,7 @@ const EduNavigation = {
       const absences = learnerRecords.filter((record) => String(record.attendance).toLowerCase() === 'absent').length;
       const reasons = [];
       if (mean !== null && mean < attentionThreshold) {
-        reasons.push(`Mean recorded score is ${mean.toFixed(1)}%, below the ${attentionThreshold}% attention threshold.`);
+        reasons.push(`Mean assessment percentage across all saved periods is ${mean.toFixed(1)}%, below the ${attentionThreshold}% attention threshold.`);
       }
 
       const areaGroups = {};
@@ -281,8 +281,8 @@ const EduNavigation = {
     const rows = Array.from(groups.values()).sort((a,b) => a.label.localeCompare(b.label, undefined, { numeric:true }));
     section.innerHTML = `
       <div class="module-shell">
-        <div class="module-header"><div><span class="module-badge">Class-level learning evidence</span><h2>Classes &amp; Streams</h2><p>Review learner coverage and recorded academic evidence by grade and stream. These summaries describe saved records; they are not class rankings.</p></div></div>
-        <div class="panel-card workspace-panel"><div class="table-responsive"><table class="data-table"><thead><tr><th>Grade / Stream</th><th>Learners</th><th>Performance records</th><th>Mean recorded score</th></tr></thead><tbody>
+        <div class="module-header"><div><span class="module-badge">Class-level learning evidence</span><h2>Classes &amp; Streams</h2><p>Review learner coverage and recorded academic evidence by grade and stream across all saved periods. The mean is calculated from scored assessment percentages, with each record counted once; it is not a class ranking.</p></div></div>
+        <div class="panel-card workspace-panel"><div class="table-responsive"><table class="data-table"><thead><tr><th>Grade / Stream</th><th>Learners</th><th>Performance records</th><th>Mean assessment percentage</th></tr></thead><tbody>
         ${rows.length ? rows.map((group) => {
           const scores = group.records.map((record) => this.getRecordPercentage(record)).filter(Number.isFinite);
           const mean = scores.length ? scores.reduce((sum,value) => sum + value,0) / scores.length : null;
@@ -308,8 +308,8 @@ const EduNavigation = {
     const rows = Array.from(groups.values()).sort((a,b) => a.area.localeCompare(b.area));
     section.innerHTML = `
       <div class="module-shell">
-        <div class="module-header"><div><span class="module-badge">Evidence-based school insights</span><h2>Learner Performance Analysis</h2><p>Explore recorded results by learning area. Averages are descriptive and should be interpreted alongside assessment context, attendance and teacher observations.</p></div></div>
-        <div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Learning-area summaries</h3><p class="panel-subtitle">${records.length} saved performance records · ${learners.length} registered learners</p></div></div>
+        <div class="module-header"><div><span class="module-badge">Evidence-based school insights</span><h2>Learner Performance Analysis</h2><p>Explore recorded results by learning area across all saved periods. Each scored assessment record counts once in the mean; interpret results alongside assessment context, attendance and teacher observations.</p></div></div>
+        <div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Learning-area summaries</h3><p class="panel-subtitle">All saved periods · ${records.length} performance records · ${learners.length} registered learners</p></div></div>
         <div class="table-responsive"><table class="data-table"><thead><tr><th>Learning area</th><th>Scored records</th><th>Learners represented</th><th>Mean recorded score</th></tr></thead><tbody>
         ${rows.length ? rows.map((group) => {
           const mean = group.scores.reduce((sum,value) => sum + value,0) / group.scores.length;
@@ -573,8 +573,8 @@ const EduNavigation = {
     const participationText = Object.keys(participation).length ? Object.keys(participation).map((key) => this.escapeHTML(key) + ': ' + participation[key]).join(' · ') : 'No participation entries recorded';
     const evidenceRows = evidenceRecords.slice(-20).reverse().map((record) => '<tr><td>' + this.escapeHTML(record.date || 'Date not recorded') + '</td><td>' + this.escapeHTML(record.learningArea || '—') + '</td><td>' + this.escapeHTML(record.assessmentTitle || '—') + '</td><td>' + this.escapeHTML(Number.isFinite(Number(record.score)) ? record.score + ' / ' + record.maxScore : '—') + '</td><td>' + (record.percentage !== null && record.percentage !== undefined && Number.isFinite(Number(record.percentage)) ? Number(record.percentage).toFixed(1) + '%' : '—') + '</td><td>' + this.escapeHTML(record.attendance || 'Not recorded') + '</td></tr>').join('');
     const evidencePanel = '<div class="panel-card workspace-panel"><div class="panel-header"><div><h3 class="panel-title">Evidence used in this draft</h3><p class="panel-subtitle">Snapshot captured when this report was generated. ' + evidenceRecords.length + ' record(s) were analysed.</p></div></div>' +
-      '<div class="import-summary"><span class="import-stat"><strong>' + evidenceRecords.length + '</strong> records</span><span class="import-stat"><strong>' + areas.length + '</strong> learning areas</span><span class="import-stat"><strong>' + (snapshot.scoredCount || 0) + '</strong> scored records</span><span class="import-stat"><strong>' + (snapshot.overall === null || snapshot.overall === undefined ? '—' : Number(snapshot.overall).toFixed(1) + '%') + '</strong> mean</span></div>' +
-      '<h4>Learning-area breakdown</h4><div class="table-responsive"><table class="data-table"><thead><tr><th>Learning area</th><th>Records</th><th>Mean</th><th>First-to-latest change</th></tr></thead><tbody>' + (areaRows || '<tr><td colspan="4">No learning-area evidence was captured.</td></tr>') + '</tbody></table></div>' +
+      '<div class="import-summary"><span class="import-stat"><strong>' + evidenceRecords.length + '</strong> records</span><span class="import-stat"><strong>' + areas.length + '</strong> learning areas</span><span class="import-stat"><strong>' + (snapshot.scoredCount || 0) + '</strong> scored records</span><span class="import-stat"><strong>' + (snapshot.overall === null || snapshot.overall === undefined ? '—' : Number(snapshot.overall).toFixed(1) + '%') + '</strong> mean assessment %</span></div>' +
+      '<h4>Learning-area breakdown</h4><div class="table-responsive"><table class="data-table"><thead><tr><th>Learning area</th><th>Records</th><th>Mean assessment %</th><th>First-to-latest change</th></tr></thead><tbody>' + (areaRows || '<tr><td colspan="4">No learning-area evidence was captured.</td></tr>') + '</tbody></table></div>' +
       '<p class="import-storage-note">Attendance entries — present: ' + (attendance.present || 0) + ', late: ' + (attendance.late || 0) + ', absent: ' + (attendance.absent || 0) + ', not recorded: ' + (attendance.unrecorded || 0) + '.</p><p class="import-storage-note">Participation entries — ' + participationText + '.</p>' +
       '<h4>Source assessment records</h4><div class="table-responsive"><table class="data-table"><thead><tr><th>Date</th><th>Learning area</th><th>Assessment</th><th>Score</th><th>Percentage</th><th>Attendance</th></tr></thead><tbody>' + (evidenceRows || '<tr><td colspan="6">No source records.</td></tr>') + '</tbody></table></div>' +
       (evidenceRecords.length > 20 ? '<p class="import-storage-note">Showing the latest 20 source records. The report retains the full evidence count.</p>' : '') + '</div>';
