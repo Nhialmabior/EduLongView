@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduLongView — AI Learner Performance &amp; Reporting Platform</title>
+  <title>EduLongView — School Monitoring &amp; Analytics</title>
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
   
   <!-- Google Fonts: Inter & Manrope -->
@@ -39,7 +39,7 @@
           </div>
           <div class="brand-text">
             <span class="brand-name">EduLongView</span>
-            <span class="brand-sub">AI Learner Performance & Reports</span>
+            <span class="brand-sub">School Monitoring &amp; Analytics</span>
           </div>
         </a>
         <button class="icon-btn sidebar-collapse-btn" id="sidebarCollapseBtn" title="Toggle sidebar" aria-label="Toggle sidebar">
@@ -69,8 +69,8 @@
           <span class="nav-group-label">Insights &amp; Reports</span>
           <ul class="nav-list">
             <li><a href="#analytics" class="nav-item" data-route="analytics"><i data-lucide="chart-no-axes-combined"></i><span class="nav-label">Analytics</span></a></li>
-            <li><a href="#early-warnings" class="nav-item" data-route="early-warnings"><i data-lucide="alert-circle"></i><span class="nav-label">Learners to Review</span><span class="nav-badge" id="sidebarWarningBadge">7</span></a></li>
-            <li><a href="#subjects" class="nav-item" data-route="subjects"><i data-lucide="file-text"></i><span class="nav-label">AI Report Drafts</span></a></li>
+            <li><a href="#early-warnings" class="nav-item" data-route="early-warnings"><i data-lucide="alert-circle"></i><span class="nav-label">Learners to Review</span><span class="nav-badge" id="sidebarWarningBadge">0</span></a></li>
+            <li><a href="#subjects" class="nav-item" data-route="subjects"><i data-lucide="file-text"></i><span class="nav-label">Report Drafts</span></a></li>
             <li><a href="#reports" class="nav-item" data-route="reports"><i data-lucide="send"></i><span class="nav-label">Report Management</span></a></li>
             <li><a href="#parent-release" class="nav-item" data-route="parent-release"><i data-lucide="shield-check"></i><span class="nav-label">Parent Release</span></a></li>
           </ul>
@@ -138,6 +138,10 @@
 
       <!-- Dynamic Content Container -->
       <main class="main-content" id="mainContent">
+        <aside class="demo-data-notice" role="note" aria-label="Demonstration data notice">
+          <i data-lucide="info" aria-hidden="true"></i>
+          <p><strong>Demonstration environment:</strong> This workspace uses synthetic sample data saved only in this browser. Do not enter real learner information.</p>
+        </aside>
         <!-- VIEW 1: OVERVIEW DASHBOARD (Active Default) -->
         <section class="view-section active" id="view-overview" data-title="Overview">
           <!-- Welcome Banner -->
@@ -145,7 +149,7 @@
             <div class="welcome-copy">
               <div class="tagline-pill">
                 <span class="gold-dot"></span>
-                <span>Live workspace data</span>
+                <span>Synthetic demo data · browser-only</span>
               </div>
               <h2>School overview <span id="activePeriodHeading">2026 · Term 3</span></h2>
             </div>
@@ -168,9 +172,9 @@
                 <span class="kpi-label">Total Learners</span>
                 <span class="kpi-icon teal"><i data-lucide="users"></i></span>
               </div>
-              <div class="kpi-value" id="kpiTotalLearners">486</div>
+              <div class="kpi-value" id="kpiTotalLearners">—</div>
               <div class="kpi-meta">
-                <span class="trend-badge neutral" id="kpiLearnersMeta">12 active streams · 94.2% attendance</span>
+                <span class="trend-badge neutral" id="kpiLearnersMeta">Calculating from local demo records</span>
               </div>
             </article>
 
@@ -179,10 +183,10 @@
                 <span class="kpi-label">Average Recorded Score</span>
                 <span class="kpi-icon navy"><i data-lucide="bar-chart-3"></i></span>
               </div>
-              <div class="kpi-value" id="kpiAvgPerformance">64.8 index points</div>
+              <div class="kpi-value" id="kpiAvgPerformance">—</div>
               <div class="kpi-meta">
                 <span class="trend-badge positive" id="kpiAvgDelta">
-                  <i data-lucide="arrow-up-right"></i> +3.1% vs previous term
+                  Waiting for local demo records
                 </span>
               </div>
             </article>
@@ -192,9 +196,9 @@
                 <span class="kpi-label">Assessment Records</span>
                 <span class="kpi-icon teal"><i data-lucide="clipboard-list"></i></span>
               </div>
-              <div class="kpi-value" id="kpiTotalAssessments">36</div>
+              <div class="kpi-value" id="kpiTotalAssessments">—</div>
               <div class="kpi-meta">
-                <span class="trend-badge neutral" id="kpiAssessmentsMeta">Learning checks and term reviews completed</span>
+                <span class="trend-badge neutral" id="kpiAssessmentsMeta">Calculated from saved demo records</span>
               </div>
             </article>
 
@@ -203,9 +207,9 @@
                 <span class="kpi-label">Learners to Review</span>
                 <span class="kpi-icon gold"><i data-lucide="alert-circle"></i></span>
               </div>
-              <div class="kpi-value" id="kpiFlaggedLearners">29</div>
+              <div class="kpi-value" id="kpiFlaggedLearners">—</div>
               <div class="kpi-meta">
-                <span class="trend-badge warning" id="kpiFlaggedMeta">Based on recorded evidence</span>
+                <span class="trend-badge warning" id="kpiFlaggedMeta">Teacher-review prompts from demo records</span>
               </div>
             </article>
           </div>
