@@ -578,7 +578,7 @@ const EduNavigation = {
       const percentage = this.getRecordPercentage(record);
       const hasScore = record.score !== null && record.score !== undefined && String(record.score).trim() !== '';
       const hasMaxScore = record.maxScore !== null && record.maxScore !== undefined && String(record.maxScore).trim() !== '';
-      const score = hasScore && hasMaxScore && Number.isFinite(Number(record.score)) && Number.isFinite(Number(record.maxScore)) && Number(record.maxScore) > 0
+      const score = hasScore && hasMaxScore && Number.isFinite(Number(record.score)) && Number.isFinite(Number(record.maxScore)) && Number(record.maxScore) > 0 && Number(record.score) >= 0 && Number(record.score) <= Number(record.maxScore)
         ? Number(record.score) + ' / ' + Number(record.maxScore)
         : '—';
       return '<tr><td>' + this.escapeHTML(record.date || 'Date not recorded') + '</td><td>' + this.escapeHTML(record.learningArea || '—') + '</td><td>' + this.escapeHTML(record.assessmentTitle || '—') + '</td><td>' + this.escapeHTML(score) + '</td><td>' + (Number.isFinite(percentage) ? percentage.toFixed(1) + '%' : '—') + '</td><td>' + this.escapeHTML(record.attendance || 'Not recorded') + '</td></tr>';
