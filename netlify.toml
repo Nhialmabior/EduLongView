@@ -1,0 +1,20 @@
+[build]
+  publish = "."
+
+# The frontend is a static HTML/CSS/JavaScript application.
+# FastAPI remains a separately hosted service; do not proxy API calls to an
+# unverified hostname or expose server-side credentials in this repository.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

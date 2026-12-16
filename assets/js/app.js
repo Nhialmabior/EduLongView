@@ -22,12 +22,22 @@
     }[char]));
   }
 
+  function getRecordPercentage(record) {
+    if (!record) return null;
+    const hasStoredPercentage = record.percentage !== null && record.percentage !== undefined && String(record.percentage).trim() !== '';
+    const stored = hasStoredPercentage ? Number(record.percentage) : NaN;
+    if (Number.isFinite(stored) && stored >= 0 && stored <= 100) return stored;
+    const hasScore = record.score !== null && record.score !== undefined && String(record.score).trim() !== '';
+    const hasMaxScore = record.maxScore !== null && record.maxScore !== undefined && String(record.maxScore).trim() !== '';
+    const score = hasScore ? Number(record.score) : NaN;
+    const maxScore = hasMaxScore ? Number(record.maxScore) : NaN;
+    return Number.isFinite(score) && Number.isFinite(maxScore) && maxScore > 0 && score >= 0 && score <= maxScore
+      ? (score / maxScore) * 100
+      : null;
+  }
+
   function hasRecordedScore(record) {
-    if (record?.percentage === null || record?.percentage === undefined || String(record.percentage).trim() === '') {
-      return false;
-    }
-    const score = Number(record.percentage);
-    return Number.isFinite(score);
+    return Number.isFinite(getRecordPercentage(record));
   }
 
   function showToast(message) {
@@ -64,7 +74,7 @@
     const allRecords = data.records;
     const scored = allRecords.filter(hasRecordedScore);
     const mean = scored.length
-      ? scored.reduce((sum, record) => sum + Number(record.percentage), 0) / scored.length
+      ? scored.reduce((sum, record) => sum + getRecordPercentage(record), 0) / scored.length
       : null;
     const learnersWithEvidence = new Set(allRecords.map((record) => record.learnerId)).size;
     const flags = typeof EduNavigation !== 'undefined' && typeof EduNavigation.calculateEvidenceFlags === 'function'
@@ -75,7 +85,7 @@
     setText('kpiTotalLearners', data.learners.length.toLocaleString());
     setText('kpiLearnersMeta', 'School-wide · ' + learnersWithEvidence + ' with evidence in this period');
     setText('kpiAvgPerformance', mean === null ? '—' : mean.toFixed(1) + '%');
-    setText('kpiAvgDelta', mean === null ? 'All grades · no scored evidence yet' : 'All grades · mean of ' + scored.length + ' scored records');
+    setText('kpiAvgDelta', mean === null ? 'All grades · no scored evidence yet' : 'Mean of ' + scored.length + ' scored assessment percentages · each record counts once');
     setText('kpiTotalAssessments', allRecords.length.toLocaleString());
     setText('kpiAssessmentsMeta', 'All grades · saved records in selected period');
     setText('kpiFlaggedLearners', flags.length.toLocaleString());
@@ -101,7 +111,7 @@
     tbody.innerHTML = recent.map((record) => {
       const learner = data.learnerById.get(record.learnerId);
       const date = record.date || (record.createdAt ? new Date(record.createdAt).toLocaleDateString() : '—');
-      const score = hasRecordedScore(record) ? Number(record.percentage).toFixed(1) + '%' : 'Observation';
+      const score = hasRecordedScore(record) ? getRecordPercentage(record).toFixed(1) + '%' : 'Observation';
       return `<tr>
         <td><span class="cell-primary">${escapeHTML(record.learningArea || 'Learning area not set')}</span><span class="cell-sub">${escapeHTML(record.assessmentTitle || record.assessmentType || 'Performance evidence')}</span></td>
         <td>${escapeHTML(learner ? 'Grade ' + learner.grade + (learner.stream ? ' · ' + learner.stream : '') : 'Learner unavailable')}</td>
@@ -132,7 +142,7 @@
           <span class="risk-tag ${flag.level.toLowerCase() === 'high' ? 'high' : 'moderate'}">${flag.level} Priority</span>
         </div>
         <p class="warning-reason">${flag.reasons.map(escapeHTML).join(' ')}</p>
-        <div class="warning-metrics"><span>Recorded mean: <strong>${flag.mean === null ? '—' : flag.mean.toFixed(1) + '%'}</strong></span><span>Absence entries: <strong>${flag.absences}</strong></span></div>
+        <div class="warning-metrics"><span>Mean assessment percentage (all saved periods): <strong>${flag.mean === null ? '—' : flag.mean.toFixed(1) + '%'}</strong></span><span>Absence entries: <strong>${flag.absences}</strong></span></div>
       </div>`
     ).join('');
   }
@@ -172,7 +182,7 @@
       String(a.date || a.createdAt || '').localeCompare(String(b.date || b.createdAt || ''))
     ).slice(-10);
     const labels = ordered.map((record) => record.assessmentTitle || record.date || 'Recorded entry');
-    const values = ordered.map((record) => Number(record.percentage));
+    const values = ordered.map((record) => getRecordPercentage(record));
 
     trendChartInstance = new Chart(canvas, {
       type: 'line',
@@ -206,7 +216,7 @@
 
   function renderSubjectChart(data) {
     const gradeLabel = data.selectedGrade === 'all' ? 'All grades' : data.selectedGrade;
-    setText('subjectOverviewSubtitle', 'Mean score from saved records · ' + gradeLabel + ' · ' + data.year + ' ' + data.term);
+    setText('subjectOverviewSubtitle', 'Mean assessment percentage · ' + gradeLabel + ' · ' + data.year + ' ' + data.term);
     if (subjectChartInstance) {
       subjectChartInstance.destroy();
       subjectChartInstance = null;
@@ -216,7 +226,7 @@
     const groups = {};
     scored.forEach((record) => {
       const area = record.learningArea || 'Unspecified';
-      (groups[area] = groups[area] || []).push(Number(record.percentage));
+      (groups[area] = groups[area] || []).push(getRecordPercentage(record));
     });
     const labels = Object.keys(groups);
     if (!labels.length) {
@@ -229,7 +239,7 @@
     subjectChartInstance = new Chart(canvas, {
       type: 'bar',
       data: { labels, datasets: [{
-        label: 'Mean score',
+        label: 'Mean assessment percentage',
         data: means,
         backgroundColor: means.map((value) => value < 50 ? '#D97706' : value >= 70 ? '#0F766E' : '#99F6E4'),
         borderRadius: 5,
@@ -237,7 +247,7 @@
       }] },
       options: {
         indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => 'Mean score: ' + ctx.parsed.x.toFixed(1) + '%' } } },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => 'Mean assessment percentage: ' + ctx.parsed.x.toFixed(1) + '%' } } },
         scales: {
           x: { beginAtZero: true, max: 100, grid: { color: '#ECEEF0' }, ticks: { color: '#737A81', callback: (value) => value + '%' } },
           y: { grid: { display: false }, ticks: { color: '#374151' } }

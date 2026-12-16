@@ -1,27 +1,27 @@
 /* ==========================================================================
    EduLongView — Design System & Layout Stylesheet
-   Visual Direction: Charcoal Gray Sidebar, Silver Workspace, Minimal Yellow Accents
+   Visual Direction: Deep Navy, Clear Blue, Light Silver and Restrained Gold
    ========================================================================== */
 
 :root {
-  /* EduLongView theme: charcoal gray, silver and restrained yellow */
-  --navy-950: #3F444A;
-  --navy-900: #555B61;
-  --navy-800: #686F76;
-  --navy-700: #7B8289;
+  /* Deep navy identity for a calm, professional education workspace */
+  --navy-950: #071A2F;
+  --navy-900: #0B2545;
+  --navy-800: #12375D;
+  --navy-700: #1C4D7A;
   --navy-border: rgba(255, 255, 255, 0.14);
 
   /* Light silver workspace */
-  --bg-canvas: #F3F4F5;
+  --bg-canvas: #F3F5F8;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #F7F8F9;
-  --bg-hover: #ECEEF0;
+  --bg-subtle: #F7F9FC;
+  --bg-hover: #EAF0F6;
 
-  /* Neutral gray replaces the former teal brand accent */
-  --teal-700: #555B61;
-  --teal-600: #737A81;
-  --teal-50: #F0F1F2;
-  --teal-100: #DDE0E3;
+  /* Clear blue accent for interactive and selected states */
+  --teal-700: #145A8D;
+  --teal-600: #1F6FA8;
+  --teal-50: #EAF3FA;
+  --teal-100: #D7E8F5;
 
   /* Minimal warm yellow accent */
   --gold-600: #8A7422;
@@ -2274,4 +2274,63 @@ textarea {
     max-width: 100%;
     overflow-x: auto;
   }
+}
+
+
+/* Persistent notice for the browser-only synthetic demonstration */
+.demo-data-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  margin-bottom: 16px;
+  border: 1px solid #C9DDEC;
+  border-left: 3px solid var(--teal-600);
+  border-radius: var(--radius-md);
+  background: #F0F7FC;
+  color: #24445F;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.demo-data-notice svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  flex: 0 0 auto;
+  color: var(--teal-700);
+}
+
+.demo-data-notice p {
+  margin: 0;
+}
+
+.demo-data-notice strong {
+  color: var(--navy-900);
+}
+
+
+/* CBC curriculum overview */
+.curriculum-shell { display: flex; flex-direction: column; gap: 18px; }
+.curriculum-note { display: flex; align-items: flex-start; gap: 11px; padding: 14px 16px; border: 1px solid #C9DDEC; border-left: 3px solid var(--teal-600); border-radius: var(--radius-md); background: #F0F7FC; color: #24445F; font-size: 13px; line-height: 1.6; }
+.curriculum-note svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; color: var(--teal-700); }
+.curriculum-note p { margin: 0; }
+.curriculum-band-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.curriculum-band-card { min-width: 0; overflow: hidden; }
+.curriculum-band-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 18px 18px 14px; }
+.curriculum-band-heading h3 { margin: 10px 0 4px; color: var(--navy-900); font-size: 18px; }
+.curriculum-band-heading p { margin: 0; color: var(--text-muted, #64748B); font-size: 12px; }
+.curriculum-total { display: flex; flex-direction: column; align-items: flex-end; flex: 0 0 auto; }
+.curriculum-total strong { color: var(--navy-900); font-size: 25px; line-height: 1.1; }
+.curriculum-total span, .curriculum-frequency { color: #64748B; font-size: 11px; white-space: nowrap; }
+.curriculum-table { min-width: 440px !important; }
+.curriculum-table td, .curriculum-table th { padding: 10px 13px; }
+.curriculum-table tfoot th { background: #F6F8FA; color: var(--navy-900); }
+.curriculum-lessons { font-weight: 700; color: var(--navy-900); text-align: center; }
+.curriculum-footnote { margin: 0; color: #64748B; font-size: 12px; line-height: 1.6; }
+@media (max-width: 1050px) { .curriculum-band-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .curriculum-band-heading { padding: 15px 13px 12px; }
+  .curriculum-total strong { font-size: 22px; }
+  .curriculum-table { min-width: 410px !important; }
 }
